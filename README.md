@@ -1,83 +1,114 @@
-# Zdic Lookup · 汉典查字
+# Zdic Lookup
 
-Zdic Lookup brings the Chinese dictionary [Zdic](https://www.zdic.net/) into an Obsidian sidebar. Search characters, words, and idioms; read definitions and citations; hear pronunciations; and play stroke-order animations. Selecting Chinese text in a note can trigger a lookup automatically. This plugin is an independent port of the `dsh-zdic` panel and is not affiliated with or endorsed by Zdic.
+Zdic Lookup brings the Chinese dictionary [Zdic](https://www.zdic.net/) into an Obsidian sidebar. Search characters, words, and idioms; read definitions and citations; hear pronunciations; and play stroke-order animations. Selecting Chinese text in a note can trigger a lookup automatically.
 
-把我在 DeepSeek Harness 里做的 `dsh-zdic` 汉典面板原样搬进 Obsidian：右侧边栏查字、查词，读拼音/注音、看释义与书证，左键划词自动查询，单字可播放笔顺，点小喇叭听真人读音。
+This is an independent Obsidian port of the `dsh-zdic` panel. It is not affiliated with or endorsed by Zdic.
 
-面板的结构、文案、交互、解析器和配色都来自原插件；只替换了宿主接入层（Obsidian 的侧栏视图、`requestUrl` 与 blob 资源地址）。
+## Features
 
-## 功能
+- **Right-sidebar panel**: open it from the ribbon book icon or the **Open Zdic Lookup** command. It does not open or make network requests on startup.
+- **Manual lookup**: type a character, word, or idiom and press Enter.
+- **Select-to-look-up**: select 1–8 Han characters in a note or page with the left mouse button; 180 ms after release, the sidebar opens and shows the entry. Moving the selection with `Shift + Arrow` and then releasing `Shift` also triggers a lookup.
+  - Only Han characters are accepted, including CJK Extension A, compatibility ideographs, `々`, and `〇`. Latin text, digits, long sentences, and empty selections are ignored.
+  - Selections inside inputs, editable areas, or the panel itself do not trigger a lookup.
+  - Opening or revealing the panel does not steal focus or the selection from the editor.
+  - The **Automatically look up selected text** switch at the top of the panel disables this behavior. Its state is persisted in `localStorage`.
+- **Font size**: the `A−` and `A+` buttons in the top-right change the text size by 1 px per click (range 11–20 px). Clicking the number between them follows Obsidian's body font size again. A custom value is persisted.
+- **Pronunciation**: the speaker button after each pinyin or zhuyin reading plays the corresponding Zdic audio. Polyphonic characters list every reading with its own speaker; a word's syllables play in sequence.
+- **Stroke order**: single characters with a stroke-order GIF show a round button at the top-left. Clicking it plays the animation, returns to the text when done, and restarts on another click. The duration is calculated from the GIF frame delays; if the GIF is unavailable, the text stays visible.
+- **All dictionary sections**: basic definitions, detailed explanations, Kangxi dictionary, Shuowen Jiezi, phonology and dialects, synonyms and antonyms, translations, and the other sections from the original panel. Their default collapsed state is preserved.
+- **Light and dark themes**: the panel lives in a Shadow DOM with isolated styles and follows Obsidian's `theme-dark` class with the original dark palette.
+- **Cache**: query results are cached in memory for 6 hours, with at most 200 entries, for the current Obsidian session. The cache is cleared when Obsidian exits.
 
-- **右侧边栏面板**：功能区「汉典查字」按钮，或命令面板里的「打开汉典查字」。默认不主动打开，也不联网。
-- **手动查词**：输入一个字、词或成语，回车查询。
-- **划词即查**：在笔记/页面正文中左键划选 1–8 个汉字，松开鼠标 180ms 后自动在右侧边栏查询并显示；`Shift + 方向键` 调整选区后松开 `Shift` 也会触发。
-  - 只认汉字（含扩展 A、兼容区、々、〇）；英文、数字、长句、空选区不触发。
-  - 输入框、可编辑区和面板自身里的选区不触发。
-  - 自动打开/切换标签时不会抢走编辑区焦点和选区。
-  - 面板顶部「选中字词自动查」开关可关闭，状态写入 `localStorage` 并持久化。
-- **字号**：右上角 `A−` / `A+` 每次调 1px（11–20px），点中间数字恢复跟随 Obsidian 外观正文字号；自定义值持久化。
-- **读音**：拼音、注音后的小喇叭播放汉典音频；多音字列出全部读音，每个读音各带喇叭；词语按音节连续播放。
-- **笔顺**：有笔顺 GIF 的单字左上角显示圆钮，点击后播放，播完自动退回文字，连点从头重播；时长按 GIF 帧延时计算，取不到 GIF 时保持文字。
-- **全部栏目**：基本解释、详细解释、康熙字典、说文解字、音韵方言、近反义词、翻译等，折叠状态与原插件一致。
-- **深浅主题跟随**：面板放在 Shadow DOM 中隔离样式，并随 Obsidian 的 `theme-dark` 切换原有深色配色。
-- **缓存**：与原来一样在本次会话内存中缓存查询结果 6 小时、最多 200 条；退出 Obsidian 后清空。
+## Installation
+
+The built plugin needs `main.js`, `manifest.json`, and `styles.css`. Keeping `versions.json`, `icon.svg`, and `LICENSE` is recommended.
+
+1. Place `main.js`, `manifest.json`, and `styles.css` in `<vault>/.obsidian/plugins/zdic-lookup/`.
+2. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if it is on, and enable **Zdic Lookup**.
+3. Click the book icon in the ribbon, or run **Open Zdic Lookup** from the command palette.
+
+Release files are also available from [GitHub Releases](https://github.com/david-yang-hobby/zdic-lookup/releases).
+
+## Relationship to the original plugin
+
+| Original `dsh-zdic` | Obsidian plugin |
+| --- | --- |
+| DSH welcome card / right-sidebar tab | Ribbon icon + command → right-sidebar `ItemView` (`zdic-view`) |
+| Node host `/dsh-zdic/lookup` fetch and parse | Original parser in `src/service.js` + `src/transport.js` using `requestUrl` (no CORS, 15-second timeout) |
+| Node host `/dsh-zdic/asset` asset proxy | `src/assets.js` fetches bytes with `requestUrl` and returns a blob URL (still limited to `img.zdic.net`, with Zdic Referer) |
+| React panel, styles, and switches in `lib/client.js` | Original UI in `src/ui.js` and `src/ui.css`, bundled in `main.js` and mounted in a Shadow DOM |
+| Host page-selection listener | The same `mouseup` / `keyup(shiftKey)` listeners and 180 ms debounce in `src/plugin.js` |
+
+Deliberately unchanged: selection rules and exclusions, `lastWord` deduplication, resetting on empty selection, default labels, font-size range, audio and stroke-order timing, error messages, the 24-character lookup limit (automatic selection still takes only 1–8 characters), parsed HTML results, interface palette, and the `localStorage` keys `dsh-zdic:select-on-click` and `dsh-zdic:font-size`. The parser fixtures come from the original project.
+
+Obsidian-specific adapters are required because DSH's local HTTP routes do not exist there: networking uses Obsidian `requestUrl`, audio/GIF data uses blob URLs, the entry point is a right-sidebar view, and the theme selector maps DSH's `body[data-ds-dark-theme]` to Obsidian's `theme-dark`.
+
+## Development
+
+Requires Node.js 20+ (tested on Node 22).
+
+```powershell
+# In the repository directory
+npm install --ignore-scripts --no-audit --no-fund
+npm run build        # scripts/build.mjs: native esbuild CLI → main.js
+npm run check        # verify main.js matches src + run tests
+npm run lint         # official Obsidian ESLint rules
+npm run smoke        # optional: real Zdic lookup, audio, GIF, and cache check
+```
+
+`npm run build` invokes esbuild's native executable (`node_modules/@esbuild/<platform>/esbuild[.exe]`); it needs no external service. `main.js` is generated from `src/`; do not edit it directly.
+
+`npm run smoke` uses Node's `fetch` to emulate the shape returned by Obsidian `requestUrl`. It runs live lookups for 「汉」 and 「成语」, so it needs network access and may fail if Zdic changes its site. The regular `npm run check` is offline.
+
+### Automated tests
+
+`npm test` contains 26 offline checks:
+
+- **Parser regressions**: compare each field against the original `dsh-zdic/test/fixtures.json` outputs for the stored 汉 and 成语 pages.
+- **Lookup, cache, and error messages**: stubbed networking verifies URLs, request headers, the 15-second timeout, the 350 ms GIF duration, 6-hour cache hits, and 404/HTTP errors.
+- **Asset layer**: host allow-list, Referer, MIME completion, cache deduplication, not caching failures, invalidating in-flight requests when clearing the cache, and blob release.
+- **Full plugin under jsdom**: loads the bundled `main.js` and verifies ribbon activation, the right sidebar, Shadow DOM and theme switching, font size, manual lookups, stroke-order playback and fallback, audio playback, automatic left-click and Shift-key selection lookup, exclusion of editable areas and duplicate selections, switch persistence, error state, and cleanup on unload.
+
+Network and `Audio` are in-memory stubs in the tests. They cannot replace manual acceptance testing in a real Obsidian window.
+
+## Data source and license
+
+Dictionary content, audio, and stroke images come from [Zdic](https://www.zdic.net/) and are requested only when a lookup needs them. The plugin does not embed pages or execute remote scripts; definitions are rendered as plain text. Requests go only to `www.zdic.net` and `img.zdic.net`.
+
+This is an independent project with no affiliation with or endorsement by Zdic, and it does not use Zdic's official logo. The directory name is **Zdic Lookup**; the panel keeps the original Chinese title 「汉典查字」.
+
+MIT, see [LICENSE](LICENSE). The original `dsh-zdic` MIT copyright notice is preserved.
+
+---
+
+# Zdic Lookup · 汉典查字（中文说明）
+
+把 DeepSeek Harness 中的 `dsh-zdic` 汉典面板搬进 Obsidian：右侧边栏查字、查词，读拼音/注音、看释义与书证，左键划词自动查询，单字可播放笔顺，点小喇叭听真人读音。本插件是独立作品，与汉典网站没有隶属或背书关系。
+
+- **查词**：输入一个字、词或成语后回车；也可以左键划选 1–8 个汉字（松开 180ms 后）或按住 Shift 调整选区后松开来自动查询。输入框、可编辑区和面板内的选区不会触发；右上开关可关闭并记住选择。
+- **字号**：`A−` / `A+` 每次调 1px（11–20px），点中间数字恢复跟随 Obsidian 外观字号，自定义值会持久化。
+- **读音与笔顺**：多音字列出全部读音，各带小喇叭，词语按音节连续播放；有笔顺 GIF 的单字左上角显示圆钮，按帧延时播放，播完退回文字。
+- **词典栏目**：基本解释、详细解释、康熙字典、说文解字、音韵方言、近反义词、翻译等，默认折叠状态与原插件一致。
+- **主题与缓存**：Shadow DOM 隔离样式，随 Obsidian `theme-dark` 切换原深色配色；会话内存缓存 6 小时、最多 200 条。
 
 ## 安装
 
-构建后的插件只需要以下文件：`main.js`、`manifest.json`、`styles.css`（`versions.json`、`icon.svg`、`LICENSE` 一并保留更完整）。
+将 `main.js`、`manifest.json`、`styles.css` 放入 `<vault>/.obsidian/plugins/zdic-lookup/`，然后在 Obsidian 的「设置 → 第三方插件」中启用 **Zdic Lookup**。点击左侧功能区书本图标，或执行「打开汉典查字」命令。发布文件也可从 [GitHub Releases](https://github.com/david-yang-hobby/zdic-lookup/releases) 获取。
 
-1. 在 vault 的 `.obsidian/plugins/zdic-lookup/` 下放入 `main.js`、`manifest.json`、`styles.css`。
-2. 打开 Obsidian → 设置 → 第三方插件，关闭「安全模式」（如已开启），启用「Zdic Lookup」。
-3. 点击左侧功能区的书本图标，或在命令面板执行「打开汉典查字」。
-
-发布文件也可从 [GitHub Releases](https://github.com/david-yang-hobby/zdic-lookup/releases) 下载。
-
-## 与原插件的对应关系
+## 实现对应与开发
 
 | 原 `dsh-zdic` | Obsidian 插件 |
 | --- | --- |
-| DSH 引导页卡片 / 右侧边栏标签 | 功能区图标 + 命令 → 右侧边栏 `ItemView`（`zdic-view`） |
-| Node 宿主 `/dsh-zdic/lookup` 抓取与解析 | `src/service.js` 原解析器 + `src/transport.js` 用 `requestUrl` 取页面（无 CORS、15 秒超时） |
-| Node 宿主 `/dsh-zdic/asset` 资源代理 | `src/assets.js` 用 `requestUrl` 取字节 → blob URL（仍只放行 `img.zdic.net`，带汉典 Referer） |
-| `lib/client.js` 的 React 面板、样式与开关 | `src/ui.js`、`src/ui.css` 原 UI，打包进 `main.js` 并挂到 Shadow DOM |
-| 宿主里的页面选区监听 | `src/plugin.js` 中相同的 `mouseup` / `keyup(shiftKey)` 监听与 180ms 去抖 |
+| DSH 的侧栏标签与卡片 | 功能区图标 + 命令 → 右侧边栏 `ItemView`（`zdic-view`） |
+| Node 宿主抓取/解析与资源代理 | `src/service.js` 原解析器 + `src/transport.js` 的 `requestUrl`；`src/assets.js` 取回字节并转 blob URL |
+| `lib/client.js` 的 React 面板与样式 | `src/ui.js`、`src/ui.css` 打包进 `main.js` 并挂到 Shadow DOM |
+| 页面选区监听 | `src/plugin.js` 中相同的监听与 180ms 去抖 |
 
-与原插件有意保持一致的地方：划词规则与排除规则、`lastWord` 去重、空选区重置、默认文案、字号范围、音频/笔顺时序、错误提示、查询上限 24 字（划词仍只取 1–8 字）、HTML 解析结果、界面配色。`localStorage` 键沿用 `dsh-zdic:select-on-click` 与 `dsh-zdic:font-size`。
+划词规则、去重、错误文案、字号范围、音频/笔顺时序、查询上限 24 字（划词 1–8 字）、解析结果和界面配色均与原插件一致。Obsidian 端用 `requestUrl`、blob URL、右侧栏 `ItemView` 和 `theme-dark` 映射替换 DSH 的宿主层。
 
-Obsidian 端必须存在的适配：没有 DSH 的本地 HTTP 路由，因此网络改走 Obsidian `requestUrl`，音频/GIF 改为 blob URL；入口改为右侧栏视图；主题类名从 DSH 的 `body[data-ds-dark-theme]` 映射为 Obsidian 的 `theme-dark`。
-
-## 开发
-
-需要 Node.js 20+（已在 Node 22 上测试）。
-
-```powershell
-# 在 zdic-lookup/ 仓库目录
-npm install --ignore-scripts --no-audit --no-fund
-npm run build        # scripts/build.mjs：原生 esbuild 命令行 → main.js
-npm run check        # 校验 main.js 与 src 一致 + 跑自动测试
-npm run lint         # 官方 Obsidian ESLint 规则
-npm run smoke        # 可选：真实访问汉典，验证页面解析、笔顺 GIF、读音 MP3 与缓存
-```
-
-`npm run build` 调用 esbuild 的原生可执行文件（`node_modules/@esbuild/<platform>/esbuild[.exe]`）；不需要外部服务。`main.js` 由 `src/` 生成，不要直接改。
-
-`npm run smoke` 用 Node 的 `fetch` 模拟 Obsidian `requestUrl` 的返回形状，以「汉」「成语」为例跑一遍当前真实的汉典服务；它需要联网，汉典改版时可能失败，用于快速确认数据源仍然可用。日常 `npm run check` 不依赖网络。
-
-### 自动测试
-
-`npm test` 共 26 项，全部离线：
-
-- **解析器回归**：用原先抓取的汉、成语页面，对 `dsh-zdic/test/fixtures.json` 的输出逐字段比对。
-- **查词/缓存/错误文案**：用桩网络验证 URL、请求头、15 秒超时、GIF 时长 350ms、6 小时缓存命中、404/HTTP 错误。
-- **资源层**：域名白名单、Referer、MIME 补全、缓存去重、失败不缓存、清缓存使在途请求失效、blob 释放。
-- **完整插件（jsdom 模拟 Obsidian）**：加载打包后的 `main.js`，验证功能区打开右侧栏、Shadow DOM 与主题切换、字号、手动查词、笔顺播放与到时回退、音频播放、左键划词自动查询、Shift 键划词、可编辑区/重复选区排除、开关持久化、错误状态、卸载清理。
-
-测试中的网络和 `Audio` 是内存桩，不访问 zdic.net，也不能替代在真实 Obsidian 窗口中的人工验收。
+需要 Node.js 20+（在 Node 22 上测试）。`npm run build` 生成 `main.js`，`npm run check` 校验构建并运行 26 项离线自动测试，`npm run lint` 运行官方 Obsidian ESLint，`npm run smoke` 可选地真实访问汉典验证解析、音频和笔顺 GIF。测试覆盖解析器回归、查询/缓存/错误、资源白名单与 blob 释放，以及在 jsdom 中加载打包插件验证功能区、Shadow DOM、主题、字号、查词、笔顺、音频、划词自动查询、开关持久化和卸载清理；测试中的网络与 Audio 是内存桩，不能替代真实 Obsidian 窗口中的人工验收。
 
 ## 数据来源与许可
 
-词典内容与音频、笔顺图片来自 [汉典 zdic.net](https://www.zdic.net/)；只在查询时按需请求，不内嵌网页、不执行远端脚本，释义以纯文本渲染。网络请求仅发往 `www.zdic.net` 与 `img.zdic.net`。
-
-本插件为独立作品，与汉典网站没有隶属或背书关系，也未使用汉典的官方标识。目录中使用的名称是 `Zdic Lookup`（Obsidian 社区目录要求显示名尽量使用英文字符）；面板内保留原插件的中文名称「汉典查字」。
-
-MIT，见 [LICENSE](LICENSE)。原 `dsh-zdic` 的 MIT 版权声明一并保留。
+词典内容、音频与笔顺图片来自 [汉典](https://www.zdic.net/)，仅在查询时按需请求；不内嵌网页、不执行远端脚本，释义以纯文本渲染。请求只发往 `www.zdic.net` 和 `img.zdic.net`。目录名为 `Zdic Lookup`，面板内保留原中文名「汉典查字」。MIT 许可，见 [LICENSE](LICENSE)；原 `dsh-zdic` 的 MIT 版权声明一并保留。
