@@ -1,0 +1,38 @@
+{
+  "name": "zdic-lookup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zdic Lookup — an Obsidian port of the dsh-zdic Chinese dictionary panel",
+  "author": "dsh-zdic contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/david-yang-hobby/zdic-lookup.git"
+  },
+  "homepage": "https://github.com/david-yang-hobby/zdic-lookup#readme",
+  "bugs": {
+    "url": "https://github.com/david-yang-hobby/zdic-lookup/issues"
+  },
+  "main": "main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test/run-tests.mjs",
+    "check": "node scripts/build.mjs --check && node test/run-tests.mjs",
+    "smoke": "node scripts/smoke-network.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "jsdom": "^29.1.1",
+    "obsidian": "^1.16.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "zdic-lookup",
+  "name": "Zdic Lookup",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.0",
+  "description": "Look up Chinese characters and words in Zdic from a sidebar, with definitions, pronunciation, and stroke order.",
+  "author": "dsh-zdic",
+  "isDesktopOnly": true
+}
